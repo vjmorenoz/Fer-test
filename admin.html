@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — Fer</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Josefin Sans", sans-serif;
+        background: #f0ede8;
+        min-height: 100vh;
+      }
+
+      /* LOGIN */
+      #loginScreen {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .login-box {
+        background: white;
+        border: 1px solid #ddd;
+        padding: 3rem 2.5rem;
+        width: 100%;
+        max-width: 380px;
+        text-align: center;
+      }
+      .login-box h1 {
+        font-size: 1.4rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 0.4rem;
+      }
+      .login-box p {
+        font-size: 0.8rem;
+        color: #888;
+        letter-spacing: 0.08em;
+        margin-bottom: 2rem;
+      }
+      .form-group {
+        margin-bottom: 1rem;
+        text-align: left;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #666;
+        margin-bottom: 0.4rem;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #ddd;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .form-group input:focus {
+        border-color: #2c2926;
+      }
+      .btn-primary {
+        width: 100%;
+        padding: 0.85rem;
+        background: #2c2926;
+        color: white;
+        border: none;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        cursor: pointer;
+        margin-top: 0.5rem;
+        transition: background 0.2s;
+      }
+      .btn-primary:hover {
+        background: #444;
+      }
+      .error-msg {
+        color: #c03020;
+        font-size: 0.78rem;
+        margin-top: 1rem;
+        letter-spacing: 0.05em;
+        min-height: 1.2rem;
+      }
+
+      /* PANEL */
+      #adminPanel {
+        display: none;
+      }
+      #adminPanel.visible {
+        display: block;
+      }
+      .panel-nav {
+        background: #2c2926;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .panel-nav h1 {
+        font-size: 1rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .panel-nav-right {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+      .nav-user {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 0.08em;
+      }
+      .btn-logout {
+        background: none;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: rgba(255, 255, 255, 0.7);
+        padding: 0.35rem 0.9rem;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-logout:hover {
+        border-color: #c03020;
+        color: #c03020;
+      }
+      .panel-body {
+        padding: 2rem;
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      /* TABS */
+      .tabs {
+        display: flex;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #ddd;
+      }
+      .tab-btn {
+        background: none;
+        border: none;
+        padding: 0.8rem 1.5rem;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 0.78rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        cursor: pointer;
+        color: #888;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        transition: all 0.2s;
+      }
+      .tab-btn.active {
+        color: #2c2926;
+        border-bottom-color: #2c2926;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+
+      /* FORM */
+      .form-card {
+        background: white;
+        border: 1px solid #ddd;
+        padding: 2rem;
+      }
+      .form-card h2 {
+        font-size: 0.9rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #eee;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .form-grid .full {
+        grid-column: 1 / -1;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .field label {
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #666;
+      }
+      .field input,
+      .field select,
+      .field textarea {
+        padding: 0.65rem 0.9rem;
+        border: 1px solid #ddd;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 0.88rem;
+        outline: none;
+        transition: border-color 0.2s;
+        background: white;
+      }
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        border-color: #2c2926;
+      }
+      .field textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      .upload-area {
+        border: 2px dashed #ddd;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+      }
+      .upload-area:hover {
+        border-color: #2c2926;
+        background: #faf8f5;
+      }
+      .upload-area input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .upload-area p {
+        font-size: 0.82rem;
+        color: #888;
+        letter-spacing: 0.05em;
+      }
+      .upload-area .upload-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      #previewImg {
+        max-width: 100%;
+        max-height: 200px;
+        margin-top: 1rem;
+        display: none;
+        object-fit: contain;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #eee;
+      }
+      .btn-save {
+        padding: 0.75rem 2rem;
+        background: #2c2926;
+        color: white;
+        border: none;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 0.78rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .btn-save:hover {
+        background: #444;
+      }
+      .btn-cancel {
+        padding: 0.75rem 2rem;
+        background: none;
+        border: 1px solid #ddd;
+        color: #888;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 0.78rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-cancel:hover {
+        border-color: #888;
+        color: #2c2926;
+      }
+      .form-msg {
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        margin-top: 0.8rem;
+        min-height: 1.2rem;
+      }
+      .form-msg.ok {
+        color: #2a7a2a;
+      }
+      .form-msg.err {
+        color: #c03020;
+      }
+
+      /* TOGGLE */
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .toggle {
+        position: relative;
+        width: 42px;
+        height: 24px;
+        background: #ddd;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .toggle.on {
+        background: #2c2926;
+      }
+      .toggle::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        background: white;
+        border-radius: 50%;
+        transition: left 0.2s;
+      }
+      .toggle.on::after {
+        left: 21px;
+      }
+      .toggle-label {
+        font-size: 0.78rem;
+        color: #666;
+        letter-spacing: 0.08em;
+      }
+
+      /* LISTA */
+      .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+      .list-header h2 {
+        font-size: 0.9rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+      .artwork-count {
+        font-size: 0.78rem;
+        color: #888;
+        letter-spacing: 0.05em;
+      }
+      .artworks-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+
+      .artwork-row {
+        background: white;
+        border: 1px solid #ddd;
+        display: grid;
+        grid-template-columns: 70px 1fr auto;
+        gap: 1rem;
+        align-items: center;
+        padding: 0.8rem 1rem;
+        transition: border-color 0.2s;
+      }
+      .artwork-row:hover {
+        border-color: #bbb;
+      }
+      .artwork-thumb {
+        width: 70px;
+        height: 70px;
+        background: #f0ede8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #ccc;
+        overflow: hidden;
+      }
+      .artwork-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .artwork-info h3 {
+        font-size: 0.9rem;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.2rem;
+      }
+      .artwork-info p {
+        font-size: 0.75rem;
+        color: #888;
+        letter-spacing: 0.05em;
+      }
+      .artwork-badges {
+        display: flex;
+        gap: 0.4rem;
+        margin-top: 0.4rem;
+        flex-wrap: wrap;
+      }
+      .badge {
+        font-size: 0.6rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        padding: 0.15rem 0.5rem;
+        border: 1px solid;
+      }
+      .badge-cat {
+        border-color: #ddd;
+        color: #888;
+      }
+      .badge-sale {
+        border-color: #c03020;
+        color: #c03020;
+      }
+      .badge-unavail {
+        border-color: #ddd;
+        color: #bbb;
+        background: #f5f5f5;
+      }
+
+      .artwork-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-direction: column;
+      }
+      .btn-sm {
+        padding: 0.35rem 0.8rem;
+        border: 1px solid #ddd;
+        background: none;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        cursor: pointer;
+        color: #666;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .btn-sm:hover {
+        border-color: #2c2926;
+        color: #2c2926;
+      }
+      .btn-sm.danger:hover {
+        border-color: #c03020;
+        color: #c03020;
+      }
+      .btn-sm.sale-on {
+        border-color: #c03020;
+        color: #c03020;
+      }
+
+      /* EDIT MODAL */
+      .edit-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        backdrop-filter: blur(4px);
+      }
+      .edit-overlay.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .edit-modal {
+        background: white;
+        max-width: 600px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 2rem;
+        transform: translateY(12px);
+        transition: transform 0.3s;
+      }
+      .edit-overlay.open .edit-modal {
+        transform: translateY(0);
+      }
+      .edit-modal h2 {
+        font-size: 0.9rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 3rem;
+        color: #888;
+        font-size: 0.85rem;
+        letter-spacing: 0.1em;
+      }
+
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .artwork-row {
+          grid-template-columns: 50px 1fr;
+        }
+        .artwork-actions {
+          flex-direction: row;
+          grid-column: 1/-1;
+        }
+        .panel-body {
+          padding: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN -->
+    <div id="loginScreen">
+      <div class="login-box">
+        <h1>Fer</h1>
+        <p>Panel de administración</p>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="emailInput" placeholder="tu@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="passInput" placeholder="••••••••" />
+        </div>
+        <button class="btn-primary" id="loginBtn">Entrar</button>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+    </div>
+
+    <!-- PANEL ADMIN -->
+    <div id="adminPanel">
+      <nav class="panel-nav">
+        <h1>⚙ Panel Admin</h1>
+        <div class="panel-nav-right">
+          <span class="nav-user" id="navUser"></span>
+          <button class="btn-logout" id="logoutBtn">Cerrar sesión</button>
+        </div>
+      </nav>
+
+      <div class="panel-body">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="lista">📋 Obras</button>
+          <button class="tab-btn" data-tab="nueva">➕ Nueva obra</button>
+        </div>
+
+        <!-- TAB LISTA -->
+        <div class="tab-content active" id="tab-lista">
+          <div class="list-header">
+            <h2>Obras en galería</h2>
+            <span class="artwork-count" id="artworkCount"></span>
+          </div>
+          <div class="artworks-list" id="artworksList">
+            <div class="loading">Cargando obras...</div>
+          </div>
+        </div>
+
+        <!-- TAB NUEVA OBRA -->
+        <div class="tab-content" id="tab-nueva">
+          <div class="form-card">
+            <h2>Subir nueva obra</h2>
+            <div class="form-grid">
+              <div class="field full">
+                <label>Imagen de la obra</label>
+                <div class="upload-area" id="uploadArea">
+                  <input type="file" id="fileInput" accept="image/*" />
+                  <div class="upload-icon">🖼</div>
+                  <p>Haz clic o arrastra una imagen aquí</p>
+                  <p style="font-size: 0.72rem; margin-top: 0.3rem">
+                    JPG, PNG, WEBP — máx. 5MB
+                  </p>
+                  <img id="previewImg" alt="Preview" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Título *</label>
+                <input type="text" id="newTitle" placeholder="Wild Speed" />
+              </div>
+              <div class="field">
+                <label>Artista *</label>
+                <input type="text" id="newArtist" placeholder="María Solano" />
+              </div>
+              <div class="field">
+                <label>Categoría *</label>
+                <select id="newCategory">
+                  <option value="">Selecciona...</option>
+                  <option value="animales">Animales</option>
+                  <option value="figuras">Figuras</option>
+                  <option value="abstracto">Abstracto</option>
+                  <option value="naturaleza">Naturaleza</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Precio (€) *</label>
+                <input type="number" id="newPrice" placeholder="170" min="0" />
+              </div>
+              <div class="field full">
+                <label>Descripción</label>
+                <textarea
+                  id="newDesc"
+                  placeholder="Describe la obra..."
+                ></textarea>
+              </div>
+              <div class="field full">
+                <label>Oferta</label>
+                <div class="toggle-row">
+                  <div class="toggle" id="newSaleToggle"></div>
+                  <span class="toggle-label" id="newSaleLabel">Sin oferta</span>
+                </div>
+              </div>
+              <div class="field" id="salePriceField" style="display: none">
+                <label>Precio de oferta (€)</label>
+                <input
+                  type="number"
+                  id="newSalePrice"
+                  placeholder="120"
+                  min="0"
+                />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn-save" id="saveBtn">Guardar obra</button>
+              <button class="btn-cancel" id="clearBtn">Limpiar</button>
+            </div>
+            <div class="form-msg" id="formMsg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="edit-overlay" id="editOverlay">
+      <div class="edit-modal">
+        <h2>Editar obra</h2>
+        <div class="form-grid">
+          <input type="hidden" id="editId" />
+          <div class="field">
+            <label>Título</label>
+            <input type="text" id="editTitle" />
+          </div>
+          <div class="field">
+            <label>Artista</label>
+            <input type="text" id="editArtist" />
+          </div>
+          <div class="field">
+            <label>Categoría</label>
+            <select id="editCategory">
+              <option value="animales">Animales</option>
+              <option value="figuras">Figuras</option>
+              <option value="abstracto">Abstracto</option>
+              <option value="naturaleza">Naturaleza</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Precio (€)</label>
+            <input type="number" id="editPrice" />
+          </div>
+          <div class="field full">
+            <label>Descripción</label>
+            <textarea id="editDesc"></textarea>
+          </div>
+          <div class="field full">
+            <label>Oferta</label>
+            <div class="toggle-row">
+              <div class="toggle" id="editSaleToggle"></div>
+              <span class="toggle-label" id="editSaleLabel">Sin oferta</span>
+            </div>
+          </div>
+          <div class="field" id="editSalePriceField" style="display: none">
+            <label>Precio de oferta (€)</label>
+            <input type="number" id="editSalePrice" />
+          </div>
+          <div class="field full">
+            <label>Disponible</label>
+            <div class="toggle-row">
+              <div class="toggle" id="editAvailToggle"></div>
+              <span class="toggle-label" id="editAvailLabel">Disponible</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-save" id="editSaveBtn">Guardar cambios</button>
+          <button class="btn-cancel" id="editCancelBtn">Cancelar</button>
+        </div>
+        <div class="form-msg" id="editMsg"></div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { supabase } from "./supabase.js";
+
+      /* ── AUTH ── */
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session) showPanel(session.user);
+
+      document
+        .getElementById("loginBtn")
+        .addEventListener("click", async () => {
+          const email = document.getElementById("emailInput").value.trim();
+          const pass = document.getElementById("passInput").value;
+          const errorMsg = document.getElementById("errorMsg");
+          if (!email || !pass) {
+            errorMsg.textContent = "Rellena todos los campos.";
+            return;
+          }
+          errorMsg.textContent = "Entrando...";
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password: pass,
+          });
+          if (error) {
+            errorMsg.textContent = "Email o contraseña incorrectos.";
+            return;
+          }
+          showPanel(data.user);
+        });
+
+      document.getElementById("passInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("loginBtn").click();
+      });
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          await supabase.auth.signOut();
+          location.reload();
+        });
+
+      function showPanel(user) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("adminPanel").classList.add("visible");
+        document.getElementById("navUser").textContent = user.email;
+        loadArtworks();
+      }
+
+      /* ── TABS ── */
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab-btn")
+            .forEach((b) => b.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-content")
+            .forEach((c) => c.classList.remove("active"));
+          btn.classList.add("active");
+          document
+            .getElementById("tab-" + btn.dataset.tab)
+            .classList.add("active");
+        });
+      });
+
+      /* ── CARGAR OBRAS ── */
+      async function loadArtworks() {
+        const { data, error } = await supabase
+          .from("artworks")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (error) {
+          console.error(error);
+          return;
+        }
+
+        document.getElementById("artworkCount").textContent =
+          data.length + " obra" + (data.length !== 1 ? "s" : "");
+
+        const list = document.getElementById("artworksList");
+        list.innerHTML = "";
+
+        if (data.length === 0) {
+          list.innerHTML =
+            '<div class="loading">No hay obras todavía. ¡Sube la primera!</div>';
+          return;
+        }
+        data.forEach((art) => list.appendChild(createRow(art)));
+      }
+
+      /* ── CREAR FILA ── */
+      function createRow(art) {
+        const row = document.createElement("div");
+        row.className = "artwork-row";
+        row.id = "row-" + art.id;
+
+        const thumb = art.image_url
+          ? '<div class="artwork-thumb"><img src="' +
+            art.image_url +
+            '" alt="' +
+            art.title +
+            '"></div>'
+          : '<div class="artwork-thumb">🖼</div>';
+
+        const saleBadge = art.on_sale
+          ? '<span class="badge badge-sale">Oferta</span>'
+          : "";
+        const unavailBadge = !art.available
+          ? '<span class="badge badge-unavail">No disponible</span>'
+          : "";
+
+        const price =
+          art.on_sale && art.sale_price
+            ? '<s style="color:#bbb">€' +
+              art.price +
+              "</s> → €" +
+              art.sale_price
+            : "€" + art.price;
+
+        const saleClass = art.on_sale ? " sale-on" : "";
+        const saleTxt = art.on_sale ? "🏷 Quitar oferta" : "🏷 Poner oferta";
+
+        row.innerHTML =
+          thumb +
+          '<div class="artwork-info">' +
+          "<h3>" +
+          art.title +
+          "</h3>" +
+          "<p>" +
+          art.artist +
+          " · " +
+          price +
+          "</p>" +
+          '<div class="artwork-badges">' +
+          '<span class="badge badge-cat">' +
+          art.category +
+          "</span>" +
+          saleBadge +
+          unavailBadge +
+          "</div>" +
+          "</div>" +
+          '<div class="artwork-actions">' +
+          '<button class="btn-sm btn-edit">✏️ Editar</button>' +
+          '<button class="btn-sm' +
+          saleClass +
+          ' btn-sale">' +
+          saleTxt +
+          "</button>" +
+          '<button class="btn-sm danger btn-delete">🗑 Borrar</button>' +
+          "</div>";
+
+        row
+          .querySelector(".btn-edit")
+          .addEventListener("click", () => editArt(art.id));
+        row
+          .querySelector(".btn-sale")
+          .addEventListener("click", () => toggleSale(art.id, art.on_sale));
+        row
+          .querySelector(".btn-delete")
+          .addEventListener("click", () =>
+            deleteArt(art.id, art.title, art.image_url || ""),
+          );
+
+        return row;
+      }
+
+      /* ── TOGGLE OFERTA ── */
+      async function toggleSale(id, currentState) {
+        if (currentState) {
+          await supabase
+            .from("artworks")
+            .update({ on_sale: false, sale_price: null })
+            .eq("id", id);
+        } else {
+          const salePrice = prompt("¿Precio de oferta en €?");
+          if (!salePrice || isNaN(salePrice)) return;
+          await supabase
+            .from("artworks")
+            .update({ on_sale: true, sale_price: parseFloat(salePrice) })
+            .eq("id", id);
+        }
+        loadArtworks();
+      }
+
+      /* ── BORRAR ── */
+      async function deleteArt(id, title, imageUrl) {
+        if (
+          !confirm(
+            '¿Seguro que quieres borrar "' +
+              title +
+              '"? Esta acción no se puede deshacer.',
+          )
+        )
+          return;
+        if (imageUrl) {
+          const path = imageUrl.split("/artwork-images/")[1];
+          if (path)
+            await supabase.storage.from("artwork-images").remove([path]);
+        }
+        const { error } = await supabase.from("artworks").delete().eq("id", id);
+        if (error) {
+          alert("Error al borrar la obra.");
+          return;
+        }
+        loadArtworks();
+      }
+
+      /* ── EDITAR ── */
+      let editSaleOn = false,
+        editAvailOn = true;
+
+      async function editArt(id) {
+        const { data, error } = await supabase
+          .from("artworks")
+          .select("*")
+          .eq("id", id)
+          .single();
+        if (error) {
+          console.error(error);
+          return;
+        }
+
+        document.getElementById("editId").value = data.id;
+        document.getElementById("editTitle").value = data.title;
+        document.getElementById("editArtist").value = data.artist;
+        document.getElementById("editCategory").value = data.category;
+        document.getElementById("editPrice").value = data.price;
+        document.getElementById("editDesc").value = data.description || "";
+        document.getElementById("editSalePrice").value = data.sale_price || "";
+
+        editSaleOn = data.on_sale || false;
+        editAvailOn = data.available !== false;
+
+        document.getElementById("editSalePriceField").style.display = editSaleOn
+          ? "flex"
+          : "none";
+        updateToggle(
+          "editSaleToggle",
+          "editSaleLabel",
+          editSaleOn,
+          "En oferta",
+          "Sin oferta",
+        );
+        updateToggle(
+          "editAvailToggle",
+          "editAvailLabel",
+          editAvailOn,
+          "Disponible",
+          "No disponible",
+        );
+
+        document.getElementById("editMsg").textContent = "";
+        document.getElementById("editOverlay").classList.add("open");
+      }
+
+      document
+        .getElementById("editSaleToggle")
+        .addEventListener("click", () => {
+          editSaleOn = !editSaleOn;
+          updateToggle(
+            "editSaleToggle",
+            "editSaleLabel",
+            editSaleOn,
+            "En oferta",
+            "Sin oferta",
+          );
+          document.getElementById("editSalePriceField").style.display =
+            editSaleOn ? "flex" : "none";
+        });
+
+      document
+        .getElementById("editAvailToggle")
+        .addEventListener("click", () => {
+          editAvailOn = !editAvailOn;
+          updateToggle(
+            "editAvailToggle",
+            "editAvailLabel",
+            editAvailOn,
+            "Disponible",
+            "No disponible",
+          );
+        });
+
+      document
+        .getElementById("editSaveBtn")
+        .addEventListener("click", async () => {
+          const id = document.getElementById("editId").value;
+          const title = document.getElementById("editTitle").value.trim();
+          const artist = document.getElementById("editArtist").value.trim();
+          const category = document.getElementById("editCategory").value;
+          const price = parseFloat(document.getElementById("editPrice").value);
+          const desc = document.getElementById("editDesc").value.trim();
+          const salePrice =
+            parseFloat(document.getElementById("editSalePrice").value) || null;
+          const msg = document.getElementById("editMsg");
+
+          if (!title || !artist || !category || !price) {
+            msg.className = "form-msg err";
+            msg.textContent = "Rellena los campos obligatorios.";
+            return;
+          }
+
+          msg.className = "form-msg";
+          msg.textContent = "Guardando...";
+
+          const { error } = await supabase
+            .from("artworks")
+            .update({
+              title,
+              artist,
+              category,
+              price,
+              price_display: "€" + price + ",00",
+              description: desc,
+              on_sale: editSaleOn,
+              sale_price: editSaleOn ? salePrice : null,
+              available: editAvailOn,
+            })
+            .eq("id", id);
+
+          if (error) {
+            msg.className = "form-msg err";
+            msg.textContent = "Error al guardar.";
+            return;
+          }
+
+          msg.className = "form-msg ok";
+          msg.textContent = "✅ Guardado correctamente.";
+          setTimeout(() => {
+            document.getElementById("editOverlay").classList.remove("open");
+            loadArtworks();
+          }, 1000);
+        });
+
+      document.getElementById("editCancelBtn").addEventListener("click", () => {
+        document.getElementById("editOverlay").classList.remove("open");
+      });
+      document.getElementById("editOverlay").addEventListener("click", (e) => {
+        if (e.target === document.getElementById("editOverlay"))
+          document.getElementById("editOverlay").classList.remove("open");
+      });
+
+      /* ── NUEVA OBRA ── */
+      let newSaleOn = false;
+
+      document.getElementById("newSaleToggle").addEventListener("click", () => {
+        newSaleOn = !newSaleOn;
+        updateToggle(
+          "newSaleToggle",
+          "newSaleLabel",
+          newSaleOn,
+          "En oferta",
+          "Sin oferta",
+        );
+        document.getElementById("salePriceField").style.display = newSaleOn
+          ? "flex"
+          : "none";
+      });
+
+      document.getElementById("fileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = document.getElementById("previewImg");
+          img.src = ev.target.result;
+          img.style.display = "block";
+          document.querySelector("#uploadArea p").textContent = file.name;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("saveBtn").addEventListener("click", async () => {
+        const title = document.getElementById("newTitle").value.trim();
+        const artist = document.getElementById("newArtist").value.trim();
+        const category = document.getElementById("newCategory").value;
+        const price = parseFloat(document.getElementById("newPrice").value);
+        const desc = document.getElementById("newDesc").value.trim();
+        const salePrice =
+          parseFloat(document.getElementById("newSalePrice").value) || null;
+        const file = document.getElementById("fileInput").files[0];
+        const msg = document.getElementById("formMsg");
+
+        if (!title || !artist || !category || !price) {
+          msg.className = "form-msg err";
+          msg.textContent =
+            "Título, artista, categoría y precio son obligatorios.";
+          return;
+        }
+
+        msg.className = "form-msg";
+        msg.textContent = "Guardando...";
+
+        let image_url = null;
+
+        if (file) {
+          msg.textContent = "Subiendo imagen...";
+          const ext = file.name.split(".").pop();
+          const fileName = Date.now() + "." + ext;
+          const { error: uploadError } = await supabase.storage
+            .from("artwork-images")
+            .upload(fileName, file, { cacheControl: "3600", upsert: false });
+          if (uploadError) {
+            msg.className = "form-msg err";
+            msg.textContent =
+              "Error al subir la imagen: " + uploadError.message;
+            return;
+          }
+          const { data: urlData } = supabase.storage
+            .from("artwork-images")
+            .getPublicUrl(fileName);
+          image_url = urlData.publicUrl;
+        }
+
+        const { error } = await supabase.from("artworks").insert({
+          title,
+          artist,
+          category,
+          price,
+          price_display: "€" + price + ",00",
+          description: desc,
+          image_url,
+          on_sale: newSaleOn,
+          sale_price: newSaleOn ? salePrice : null,
+          available: true,
+        });
+
+        if (error) {
+          msg.className = "form-msg err";
+          msg.textContent = "Error al guardar: " + error.message;
+          return;
+        }
+
+        msg.className = "form-msg ok";
+        msg.textContent = "✅ Obra guardada correctamente.";
+        clearForm();
+        loadArtworks();
+        setTimeout(() => {
+          document.querySelector('[data-tab="lista"]').click();
+        }, 1200);
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", clearForm);
+
+      function clearForm() {
+        document.getElementById("newTitle").value = "";
+        document.getElementById("newArtist").value = "";
+        document.getElementById("newCategory").value = "";
+        document.getElementById("newPrice").value = "";
+        document.getElementById("newDesc").value = "";
+        document.getElementById("newSalePrice").value = "";
+        document.getElementById("fileInput").value = "";
+        document.getElementById("previewImg").style.display = "none";
+        document.querySelector("#uploadArea p").textContent =
+          "Haz clic o arrastra una imagen aquí";
+        newSaleOn = false;
+        updateToggle(
+          "newSaleToggle",
+          "newSaleLabel",
+          false,
+          "En oferta",
+          "Sin oferta",
+        );
+        document.getElementById("salePriceField").style.display = "none";
+        document.getElementById("formMsg").textContent = "";
+      }
+
+      /* ── HELPER TOGGLE ── */
+      function updateToggle(toggleId, labelId, isOn, onText, offText) {
+        document.getElementById(toggleId).classList.toggle("on", isOn);
+        document.getElementById(labelId).textContent = isOn ? onText : offText;
+      }
+    </script>
+  </body>
+</html>
